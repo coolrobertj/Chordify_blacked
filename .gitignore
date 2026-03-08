@@ -1,0 +1,4 @@
+node_modules/
+chords.db
+chords.db-wal
+chords.db-shm

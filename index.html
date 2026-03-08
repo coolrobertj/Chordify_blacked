@@ -1,0 +1,787 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Chordify Viewer</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      background: #121212;
+      color: #e0e0e0;
+      min-height: 100vh;
+    }
+
+    /* ── Header ── */
+    .header {
+      width: 100%;
+      padding: 24px 32px;
+      background: #1a1a2e;
+      border-bottom: 2px solid #ff6b35;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .header .title-group h1 {
+      font-size: 1.8rem;
+      color: #fff;
+    }
+    .header .title-group .artist {
+      font-size: 1rem;
+      color: #aaa;
+      margin-top: 4px;
+    }
+    .song-meta {
+      display: flex;
+      gap: 24px;
+      flex-wrap: wrap;
+    }
+    .song-meta .meta-item {
+      text-align: center;
+    }
+    .song-meta .meta-label {
+      font-size: 0.7rem;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      color: #888;
+    }
+    .song-meta .meta-value {
+      font-size: 1.1rem;
+      color: #ff6b35;
+      font-weight: 700;
+      margin-top: 2px;
+    }
+
+    /* ── Full-width chord timeline ── */
+    .chord-section {
+      width: 100%;
+      padding: 20px 0;
+    }
+    .section-label {
+      padding: 0 32px 12px;
+      font-size: 0.8rem;
+      text-transform: uppercase;
+      letter-spacing: 2px;
+      color: #666;
+    }
+
+    .chord-row {
+      display: flex;
+      width: 100%;
+      flex-wrap: wrap;
+    }
+    .chord-cell {
+      flex: 1 1 0;
+      min-width: 76px;
+      max-width: 150px;
+      text-align: center;
+      padding: 10px 4px 6px;
+      border: 1px solid #222;
+      transition: background 0.15s;
+      cursor: default;
+    }
+    .chord-cell:hover {
+      background: #1e1e3a;
+    }
+    .chord-cell .chord-name {
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: #ffd369;
+    }
+    .chord-cell .beat-info {
+      font-size: 0.65rem;
+      color: #555;
+      margin-top: 2px;
+    }
+    .chord-cell.rest .chord-name {
+      color: #555;
+      font-style: italic;
+    }
+    .fretboard {
+      display: flex;
+      justify-content: center;
+      margin-top: 4px;
+    }
+    .fret-svg {
+      width: 64px;
+      height: 80px;
+    }
+
+    /* ── Instrument toggle ── */
+    .instrument-toggle {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      background: #1a1a2e;
+      border: 1px solid #333;
+      border-radius: 24px;
+      padding: 4px;
+    }
+    .instrument-toggle button {
+      border: none;
+      background: transparent;
+      color: #888;
+      font-size: 0.78rem;
+      font-weight: 600;
+      padding: 6px 14px;
+      border-radius: 20px;
+      cursor: pointer;
+      transition: all 0.2s;
+      letter-spacing: 0.5px;
+    }
+    .instrument-toggle button.active {
+      background: #ff6b35;
+      color: #fff;
+    }
+    .instrument-toggle button:hover:not(.active) {
+      color: #ddd;
+    }
+
+    /* Section dividers */
+    .section-divider {
+      width: 100%;
+      padding: 14px 32px 6px;
+      font-weight: 700;
+      font-size: 0.85rem;
+      text-transform: uppercase;
+      letter-spacing: 1.5px;
+      color: #ff6b35;
+      border-top: 1px solid #2a2a2a;
+      margin-top: 4px;
+    }
+
+    /* ── Chord legend ── */
+    .legend {
+      width: 100%;
+      padding: 24px 32px;
+      background: #161622;
+      border-top: 1px solid #222;
+    }
+    .legend h3 {
+      font-size: 0.8rem;
+      text-transform: uppercase;
+      letter-spacing: 2px;
+      color: #666;
+      margin-bottom: 12px;
+    }
+    .legend-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .legend-chip {
+      padding: 6px 14px;
+      background: #1e1e3a;
+      border: 1px solid #333;
+      border-radius: 20px;
+      font-size: 0.9rem;
+      color: #ffd369;
+      font-weight: 600;
+    }
+
+    /* ── URL input bar ── */
+    .url-bar {
+      width: 100%;
+      padding: 16px 32px;
+      background: #0d0d1a;
+      display: flex;
+      gap: 10px;
+      align-items: center;
+      border-bottom: 1px solid #222;
+    }
+    .url-bar input {
+      flex: 1;
+      padding: 10px 16px;
+      border-radius: 8px;
+      border: 1px solid #333;
+      background: #1a1a2e;
+      color: #e0e0e0;
+      font-size: 0.95rem;
+      outline: none;
+      font-family: inherit;
+    }
+    .url-bar input:focus {
+      border-color: #ff6b35;
+    }
+    .url-bar input::placeholder {
+      color: #555;
+    }
+    .url-bar button {
+      padding: 10px 22px;
+      border: none;
+      border-radius: 8px;
+      background: #ff6b35;
+      color: #fff;
+      font-weight: 700;
+      font-size: 0.9rem;
+      cursor: pointer;
+      transition: background 0.2s;
+      white-space: nowrap;
+    }
+    .url-bar button:hover {
+      background: #e55a25;
+    }
+    .url-bar button:disabled {
+      background: #555;
+      cursor: wait;
+    }
+    .url-bar .status-msg {
+      font-size: 0.75rem;
+      color: #ff6b35;
+      min-width: 0;
+    }
+    .url-bar .status-msg.error {
+      color: #ff4444;
+    }
+
+    /* ── Responsive ── */
+    @media (max-width: 600px) {
+      .header { padding: 16px; }
+      .header .title-group h1 { font-size: 1.3rem; }
+      .chord-cell { min-width: 58px; }
+      .chord-cell .chord-name { font-size: 0.9rem; }
+      .fret-svg { width: 48px; height: 62px; }
+      .instrument-toggle button { font-size: 0.68rem; padding: 5px 10px; }
+      .section-label, .legend h3 { padding-left: 16px; padding-right: 16px; }
+      .section-divider { padding-left: 16px; }
+      .url-bar { padding: 12px 16px; flex-wrap: wrap; }
+      .url-bar input { min-width: 0; }
+      .controls-bar { padding: 8px 16px; gap: 12px; }
+    }
+
+    /* ── Controls bar (capo, transpose) ── */
+    .controls-bar {
+      width: 100%;
+      padding: 10px 32px;
+      background: #151528;
+      border-bottom: 1px solid #222;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 20px;
+    }
+    .control-group {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .control-label {
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      color: #888;
+      margin-right: 4px;
+    }
+    .control-btn {
+      width: 28px;
+      height: 28px;
+      border: 1px solid #444;
+      background: #1a1a2e;
+      color: #ddd;
+      font-size: 1rem;
+      border-radius: 6px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.15s;
+      line-height: 1;
+    }
+    .control-btn:hover {
+      background: #2a2a4e;
+      border-color: #ff6b35;
+    }
+    .control-value {
+      font-size: 0.95rem;
+      font-weight: 700;
+      color: #ffd369;
+      min-width: 28px;
+      text-align: center;
+    }
+
+    /* ── Voicing navigation ── */
+    .voicing-nav {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      margin-top: 2px;
+    }
+    .voicing-arrow {
+      font-size: 0.5rem;
+      color: #555;
+      cursor: pointer;
+      padding: 1px 3px;
+      border-radius: 3px;
+      user-select: none;
+      transition: color 0.15s;
+      line-height: 1;
+    }
+    .voicing-arrow:hover {
+      color: #ff6b35;
+    }
+    .voicing-idx {
+      font-size: 0.5rem;
+      color: #555;
+      min-width: 16px;
+      text-align: center;
+    }
+    .shape-label {
+      font-size: 0.55rem;
+      color: #666;
+      margin-top: 1px;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- URL input bar -->
+  <div class="url-bar">
+    <input type="text" id="urlInput" placeholder="Paste a chordify.net URL here…" spellcheck="false">
+    <button id="fetchBtn">Load Chords</button>
+    <span class="status-msg" id="statusMsg"></span>
+  </div>
+
+  <!-- Header -->
+  <div class="header">
+    <div class="title-group">
+      <h1>Till the End of Time</h1>
+      <div class="artist">Starpoint</div>
+    </div>
+    <div class="song-meta">
+      <div class="meta-item"><div class="meta-label">Key</div><div class="meta-value">F</div></div>
+      <div class="meta-item"><div class="meta-label">BPM</div><div class="meta-value">57</div></div>
+      <div class="meta-item"><div class="meta-label">Year</div><div class="meta-value">1985</div></div>
+      <div class="meta-item"><div class="meta-label">Genre</div><div class="meta-value">R&amp;B</div></div>
+    </div>
+    <div class="instrument-toggle" id="instrumentToggle">
+      <button data-inst="guitar">🎸 Guitar</button>
+      <button class="active" data-inst="bariuke">🪕 Baritone Uke</button>
+    </div>
+  </div>
+
+  <!-- Controls bar -->
+  <div class="controls-bar">
+    <div class="control-group">
+      <span class="control-label">Capo</span>
+      <button class="control-btn" id="capoDown">&minus;</button>
+      <span class="control-value" id="capoValue">0</span>
+      <button class="control-btn" id="capoUp">+</button>
+    </div>
+    <div class="control-group">
+      <span class="control-label">Transpose</span>
+      <button class="control-btn" id="transposeDown">&minus;</button>
+      <span class="control-value" id="transposeValue">0</span>
+      <button class="control-btn" id="transposeUp">+</button>
+    </div>
+  </div>
+
+  <!-- Full-width chord progression (built dynamically) -->
+  <div class="chord-section"></div>
+
+  <!-- Legend -->
+  <div class="legend">
+    <h3>Unique Chords Used</h3>
+    <div class="legend-chips" id="legend-chips"></div>
+  </div>
+
+  <footer style="text-align:center;padding:16px;color:#555;font-size:0.75rem;">v1.0.0</footer>
+
+  <script>
+    /* ── Chord databases (loaded from server) — values are arrays of voicings ── */
+    let guitarDB = {};    // { "C": [[-1,3,2,0,1,0], [8,10,10,9,8,8]], ... }
+    let bariukeDB = {};
+    let currentInstrument = 'bariuke';
+
+    /* ── Transpose / Capo / Voicing state ── */
+    let transposeAmount = 0;
+    let capoFret = 0;
+    let voicingSelections = {};  // { shapeName: index }
+
+    /* ── Note transposition helpers ── */
+    const NOTES = ['C','D\u266D','D','E\u266D','E','F','F\u266F','G','A\u266D','A','B\u266D','B'];
+    const NOTE_SEMI = {
+      'C':0,'B\u266F':0,
+      'C\u266F':1,'D\u266D':1,
+      'D':2,
+      'D\u266F':3,'E\u266D':3,
+      'E':4,'F\u266D':4,
+      'F':5,'E\u266F':5,
+      'F\u266F':6,'G\u266D':6,
+      'G':7,
+      'G\u266F':8,'A\u266D':8,
+      'A':9,
+      'A\u266F':10,'B\u266D':10,
+      'B':11,'C\u266D':11
+    };
+
+    function normalizeChordName(name) {
+      return name
+        .replace(/\u2070/g,'0').replace(/\u00B9/g,'1').replace(/\u00B2/g,'2')
+        .replace(/\u00B3/g,'3').replace(/\u2074/g,'4').replace(/\u2075/g,'5')
+        .replace(/\u2076/g,'6').replace(/\u2077/g,'7').replace(/\u2078/g,'8')
+        .replace(/\u2079/g,'9')
+        .replace(/\u2098/g,'m')
+        .replace(/\u1D50\u1D43\u02B2/g,'maj')
+        .replace(/([A-G])b/g,'$1\u266D')
+        .replace(/#/g,'\u266F');
+    }
+
+    function parseChord(name) {
+      name = normalizeChordName(name);
+      let bass = '', bassRoot = '';
+      const si = name.indexOf('/');
+      if (si > 0) {
+        bass = name.slice(si + 1);
+        bassRoot = (bass.length >= 2 && '\u266D\u266F'.includes(bass[1])) ? bass.slice(0,2) : bass[0];
+        name = name.slice(0, si);
+      }
+      let root, quality;
+      if (name.length >= 2 && '\u266D\u266F'.includes(name[1])) {
+        root = name.slice(0,2); quality = name.slice(2);
+      } else if (name.length >= 1) {
+        root = name[0]; quality = name.slice(1);
+      } else {
+        return { root: name, quality: '', bass: '', bassRoot: '' };
+      }
+      return { root, quality, bass, bassRoot };
+    }
+
+    function transposeChord(chord, semi) {
+      if (semi === 0) return chord;
+      if (chord === '\uD834\uDD3D' || chord === 'N' || !chord) return chord;
+      const p = parseChord(chord);
+      const rs = NOTE_SEMI[p.root];
+      if (rs === undefined) return chord;
+      const nr = ((rs + semi) % 12 + 12) % 12;
+      let result = NOTES[nr] + p.quality;
+      if (p.bassRoot) {
+        const bs = NOTE_SEMI[p.bassRoot];
+        if (bs !== undefined) {
+          const nb = ((bs + semi) % 12 + 12) % 12;
+          result += '/' + NOTES[nb];
+        } else {
+          result += '/' + p.bass;
+        }
+      }
+      return result;
+    }
+
+    function getShapeName(originalChord) {
+      return transposeChord(originalChord, transposeAmount - capoFret);
+    }
+
+    function getDisplayName(originalChord) {
+      return transposeChord(originalChord, transposeAmount);
+    }
+
+    function getDB() {
+      return currentInstrument === 'guitar' ? guitarDB : bariukeDB;
+    }
+
+    /* Fetch chord diagrams from server DB */
+    async function loadChordDBs() {
+      try {
+        const [gRes, bRes] = await Promise.all([
+          fetch('/api/chord-db/guitar'),
+          fetch('/api/chord-db/bariuke')
+        ]);
+        if (gRes.ok) guitarDB = await gRes.json();
+        if (bRes.ok) bariukeDB = await bRes.json();
+      } catch (e) {
+        console.warn('Could not load chord DB from server:', e.message);
+      }
+    }
+
+    /* ── SVG fretboard renderer (takes frets array directly) ── */
+    function renderChordSVG(frets) {
+      if (!frets || !frets.length) return '';
+      const numStrings = frets.length;
+      const isUke = numStrings === 4;
+
+      const played = frets.filter(f => f > 0);
+      let base = 1;
+      if (played.length) {
+        const mx = Math.max(...played);
+        if (mx > 4) base = Math.min(...played);
+      }
+
+      const w = isUke ? 30 : 42;
+      const h = 56;
+      const margin = isUke ? 3 : 1;
+      const spacing = 8;
+      const sx = [];
+      for (let i = 0; i < numStrings; i++) sx.push(margin + i * spacing);
+      const right = sx[numStrings - 1];
+      const nutY = 11, gap = 10;
+
+      let s = `<svg viewBox="0 0 ${w} ${h}" class="fret-svg" xmlns="http://www.w3.org/2000/svg">`;
+      s += base === 1
+        ? `<line x1="${sx[0]}" y1="${nutY}" x2="${right}" y2="${nutY}" stroke="#bbb" stroke-width="2.5"/>`
+        : `<line x1="${sx[0]}" y1="${nutY}" x2="${right}" y2="${nutY}" stroke="#555" stroke-width="1"/>`;
+      for (let i = 1; i <= 4; i++)
+        s += `<line x1="${sx[0]}" y1="${nutY+i*gap}" x2="${right}" y2="${nutY+i*gap}" stroke="#3a3a3a" stroke-width=".7"/>`;
+      for (const x of sx)
+        s += `<line x1="${x}" y1="${nutY}" x2="${x}" y2="${nutY+4*gap}" stroke="#555" stroke-width=".8"/>`;
+      for (let i = 0; i < numStrings; i++) {
+        const f = frets[i];
+        if (f === -1) {
+          s += `<text x="${sx[i]}" y="7" font-size="6" fill="#555" text-anchor="middle">\u2715</text>`;
+        } else if (f === 0) {
+          s += `<circle cx="${sx[i]}" cy="5" r="2.2" fill="none" stroke="#888" stroke-width=".8"/>`;
+        } else {
+          const r = f - base + 1;
+          if (r >= 1 && r <= 4) {
+            s += `<circle cx="${sx[i]}" cy="${nutY+(r-.5)*gap}" r="3.2" fill="#ffd369"/>`;
+          }
+        }
+      }
+      const mid = (sx[0] + right) / 2;
+      if (base > 1)
+        s += `<text x="${mid}" y="55.5" font-size="5.5" fill="#888" text-anchor="middle" font-family="sans-serif">${base}fr</text>`;
+      s += '</svg>';
+      return s;
+    }
+
+    // Full chord sequence extracted from the page
+    const sections = {
+      intro:    [{c:"\uD834\uDD3D",b:"rest"},{c:"Dm",b:"1/3"},{c:"Gm",b:"1/3"},{c:"C",b:"1/3"},{c:"F",b:"1/3"},{c:"B\u266Dmaj7",b:"1/3"},{c:"E\u266D",b:"1/3"},{c:"D\u266D",b:"1/3"},{c:"C",b:"1/3"}],
+      verse1:   [{c:"Dm",b:"1/3"},{c:"F",b:"1/3"},{c:"B\u266D",b:"1/3"},{c:"Am7",b:"1/3"},{c:"Dm7",b:"1/3"},{c:"Gm",b:"1/3"},{c:"B\u266D",b:"1/3"},{c:"E\u266Dmaj7",b:"1/2"},{c:"Cm",b:"1/3"},{c:"D\u266Ddim",b:"1/3"}],
+      verse2:   [{c:"Dm",b:"1/3"},{c:"F/C",b:"1/2"},{c:"B\u266Dmaj7",b:"1/3"},{c:"Am7",b:"1/3"},{c:"Dm7",b:"1/3"},{c:"Gm7",b:"1/3"},{c:"B\u266D",b:"1/3"},{c:"E\u266Dmaj7",b:"1/2"},{c:"C",b:"1/3"},{c:"A7",b:"1/3"}],
+      chorus1:  [{c:"Dm",b:"1/3"},{c:"B\u266D",b:"1/3"},{c:"C",b:"1/3"},{c:"D\u266Dm",b:"1/3"},{c:"F",b:"1/3"},{c:"Dm",b:"1/3"},{c:"B\u266Dmaj7",b:"1/3"},{c:"Am7",b:"1/3"},{c:"Dm7",b:"1/3"},{c:"Gm7",b:"1/3"},{c:"C",b:"1/3"},{c:"F",b:"1/3"},{c:"E\u266D",b:"1/3"},{c:"B\u266D/D",b:"1/3"},{c:"F",b:"1/3"}],
+      bridge:   [{c:"Dm7",b:"1/3"},{c:"B\u266D",b:"1/3"},{c:"Am7",b:"1/3"},{c:"Dm7",b:"1/3"},{c:"Gm7",b:"1/3"},{c:"C",b:"1/3"},{c:"F",b:"1/3"}],
+      verse3:   [{c:"Dm",b:"1/3"},{c:"Gm",b:"1/3"},{c:"C",b:"1/3"},{c:"F",b:"1/3"},{c:"B\u266D",b:"1/3"},{c:"E\u266D",b:"1/3"},{c:"D\u266D",b:"1/3"},{c:"C",b:"1/3"}],
+      verse4:   [{c:"Dm",b:"1/3"},{c:"C",b:"1/3"},{c:"B\u266Dmaj7",b:"1/3"},{c:"Am7",b:"1/3"},{c:"Dm7",b:"1/3"},{c:"Gm7",b:"1/3"},{c:"B\u266D",b:"1/3"},{c:"E\u266Dmaj7",b:"1/2"},{c:"C",b:"1/3"},{c:"D\u266Ddim",b:"1/3"}],
+      chorus2:  [{c:"Dm",b:"1/3"},{c:"D",b:"1/3"},{c:"B\u266Dmaj7",b:"1/3"},{c:"Am7",b:"1/3"},{c:"Dm7",b:"1/3"},{c:"Gm",b:"1/3"},{c:"B\u266D",b:"1/3"},{c:"E\u266Dmaj7",b:"1/2"},{c:"C",b:"1/3"},{c:"A",b:"1/3"},{c:"Dm",b:"1/3"},{c:"B\u266D",b:"1/3"},{c:"C",b:"1/3"},{c:"Am",b:"1/3"}],
+      modulation:[{c:"F",b:"1/3"},{c:"Dm",b:"1/3"},{c:"B\u266Dmaj7",b:"1/3"},{c:"Am7",b:"1/3"},{c:"Dm7",b:"1/3"},{c:"Gm7",b:"1/3"},{c:"C",b:"1/3"},{c:"F",b:"1/3"},{c:"E\u266D",b:"1/3"},{c:"B\u266D/D",b:"1/3"},{c:"F",b:"1/3"},{c:"Dm7",b:"1/3"},{c:"B\u266D",b:"1/3"},{c:"Am7",b:"1/3"},{c:"Dm7",b:"1/3"},{c:"Gm7",b:"1/3"},{c:"C",b:"1/3"},{c:"F",b:"1/3"},{c:"B\u266Dm7",b:"1/3"},{c:"Cm7",b:"1/2"},{c:"D\u266D",b:"1/3"},{c:"Cm7",b:"1/2"},{c:"B\u266Dm7",b:"1/3"},{c:"E\u266D",b:"1/3"},{c:"C",b:"1/3"},{c:"F",b:"1/3"}],
+      outro1:   [{c:"B\u266D",b:"1/3"},{c:"F",b:"1/3"},{c:"Dm7",b:"1/3"},{c:"B\u266D",b:"1/3"},{c:"Am7",b:"1/3"},{c:"Dm7",b:"1/3"},{c:"Gm7",b:"1/3"},{c:"C",b:"1/3"},{c:"F",b:"1/3"},{c:"E\u266D",b:"1/3"},{c:"B\u266D/D",b:"1/3"}],
+      outro2:   [{c:"F",b:"1/3"},{c:"Dm7",b:"1/3"},{c:"B\u266D",b:"1/3"},{c:"Am7",b:"1/3"},{c:"Dm7",b:"1/3"},{c:"Gm7",b:"1/3"},{c:"C",b:"1/3"},{c:"F",b:"1/3"},{c:"C",b:"1/3"},{c:"F",b:"1/3"},{c:"Dm7",b:"1/3"},{c:"B\u266D",b:"1/3"}],
+      outro3:   [{c:"Am7",b:"1/3"},{c:"Dm7",b:"1/3"},{c:"Gm7",b:"1/3"},{c:"C",b:"1/3"},{c:"F",b:"1/3"},{c:"E\u266D",b:"1/3"},{c:"B\u266D/D",b:"1/3"},{c:"F",b:"1/3"},{c:"Dm7",b:"1/3"},{c:"B\u266Dmaj7",b:"1/3"},{c:"Am7",b:"1/3"}],
+      outro4:   [{c:"Dm7",b:"1/3"},{c:"Gm7",b:"1/3"},{c:"C",b:"1/3"},{c:"F",b:"1/3"},{c:"Gm7",b:"1/3"},{c:"C",b:"1/3"},{c:"D",b:"1/3"}]
+    };
+
+    /* ── Dynamic section rendering ── */
+    let currentSections = sections;
+    const chordArea = document.querySelector('.chord-section');
+
+    function buildSectionHTML(sectionsObj) {
+      chordArea.innerHTML = '';
+      Object.keys(sectionsObj).forEach(key => {
+        const divider = document.createElement('div');
+        divider.className = 'section-divider';
+        divider.textContent = key.replace(/([A-Z])/g, ' $1').replace(/^\s/, '').replace(/(\d+)$/, ' $1');
+        chordArea.appendChild(divider);
+        const row = document.createElement('div');
+        row.className = 'chord-row';
+        row.id = key;
+        chordArea.appendChild(row);
+      });
+    }
+
+    function renderAllSections() {
+      const db = getDB();
+      const showCapoLabel = capoFret > 0;
+
+      Object.keys(currentSections).forEach(key => {
+        const row = document.getElementById(key);
+        if (!row) return;
+        row.innerHTML = '';
+        currentSections[key].forEach(item => {
+          const isRest = item.b === 'rest';
+          const cell = document.createElement('div');
+          cell.className = 'chord-cell' + (isRest ? ' rest' : '');
+
+          if (isRest) {
+            cell.innerHTML = `<div class="chord-name">${item.c}</div><div class="beat-info"></div>`;
+          } else {
+            const shapeName = getShapeName(item.c);
+            const displayName = getDisplayName(item.c);
+            const voicings = db[shapeName] || [];
+            const maxIdx = Math.max(voicings.length - 1, 0);
+            const vIdx = Math.min(voicingSelections[shapeName] || 0, maxIdx);
+            const frets = voicings[vIdx] || null;
+            const svg = renderChordSVG(frets);
+
+            // Voicing navigation arrows (only if multiple voicings)
+            let voicingNav = '';
+            if (voicings.length > 1) {
+              voicingNav = `<div class="voicing-nav">` +
+                `<span class="voicing-arrow" data-chord="${shapeName.replace(/"/g,'&quot;')}" data-dir="-1">\u25C0</span>` +
+                `<span class="voicing-idx">${vIdx + 1}/${voicings.length}</span>` +
+                `<span class="voicing-arrow" data-chord="${shapeName.replace(/"/g,'&quot;')}" data-dir="1">\u25B6</span>` +
+                `</div>`;
+            }
+
+            // Show sounding chord when capo makes shapes differ
+            let shapeLabel = '';
+            if (showCapoLabel && shapeName !== displayName) {
+              shapeLabel = `<div class="shape-label">sounds: ${displayName}</div>`;
+            }
+
+            cell.innerHTML =
+              `<div class="chord-name">${shapeName}</div>` +
+              shapeLabel +
+              `<div class="beat-info">${item.b}</div>` +
+              `<div class="fretboard">${svg}</div>` +
+              voicingNav;
+          }
+          row.appendChild(cell);
+        });
+      });
+    }
+
+    function renderLegend() {
+      const legend = document.getElementById('legend-chips');
+      legend.innerHTML = '';
+      const allC = Object.values(currentSections).flat()
+        .map(i => i.c).filter(c => c !== '\uD834\uDD3D');
+      const uniqueShapes = [...new Set(allC.map(c => getShapeName(c)))];
+      uniqueShapes.forEach(ch => {
+        const chip = document.createElement('span');
+        chip.className = 'legend-chip';
+        chip.textContent = ch;
+        legend.appendChild(chip);
+      });
+    }
+
+    function loadSong(sectionsObj, title, artist, key, bpm) {
+      currentSections = sectionsObj;
+      document.querySelector('.title-group h1').textContent = title || 'Unknown Song';
+      document.querySelector('.title-group .artist').textContent = artist || 'Unknown Artist';
+      const metaValues = document.querySelectorAll('.song-meta .meta-value');
+      if (metaValues[0]) metaValues[0].textContent = key || '\u2013';
+      if (metaValues[1]) metaValues[1].textContent = bpm || '\u2013';
+      document.title = (title || 'Song') + ' \u2013 ' + (artist || 'Chords');
+      buildSectionHTML(sectionsObj);
+      renderAllSections();
+      renderLegend();
+    }
+
+    // Initial render — load chord DB from server, then render
+    loadChordDBs().then(() => {
+      buildSectionHTML(sections);
+      renderAllSections();
+      renderLegend();
+    });
+
+    /* ── Instrument toggle ── */
+    document.getElementById('instrumentToggle').addEventListener('click', e => {
+      const btn = e.target.closest('button[data-inst]');
+      if (!btn || btn.classList.contains('active')) return;
+      document.querySelectorAll('#instrumentToggle button').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      currentInstrument = btn.dataset.inst;
+      voicingSelections = {};
+      renderAllSections();
+    });
+
+    /* ── Capo / Transpose controls ── */
+    function updateCapoTransposeDisplay() {
+      document.getElementById('capoValue').textContent = capoFret;
+      document.getElementById('transposeValue').textContent =
+        (transposeAmount > 0 ? '+' : '') + transposeAmount;
+    }
+
+    function onCapoTransposeChange() {
+      voicingSelections = {};
+      updateCapoTransposeDisplay();
+      renderAllSections();
+      renderLegend();
+    }
+
+    document.getElementById('capoUp').addEventListener('click', () => {
+      if (capoFret < 12) { capoFret++; onCapoTransposeChange(); }
+    });
+    document.getElementById('capoDown').addEventListener('click', () => {
+      if (capoFret > 0) { capoFret--; onCapoTransposeChange(); }
+    });
+    document.getElementById('transposeUp').addEventListener('click', () => {
+      if (transposeAmount < 11) { transposeAmount++; onCapoTransposeChange(); }
+    });
+    document.getElementById('transposeDown').addEventListener('click', () => {
+      if (transposeAmount > -11) { transposeAmount--; onCapoTransposeChange(); }
+    });
+
+    /* ── Voicing navigation (event delegation) ── */
+    chordArea.addEventListener('click', e => {
+      const arrow = e.target.closest('.voicing-arrow');
+      if (!arrow) return;
+      const chord = arrow.dataset.chord;
+      const dir = parseInt(arrow.dataset.dir);
+      const db = getDB();
+      const voicings = db[chord];
+      if (!voicings || voicings.length <= 1) return;
+      const current = voicingSelections[chord] || 0;
+      voicingSelections[chord] = ((current + dir) % voicings.length + voicings.length) % voicings.length;
+      renderAllSections();
+    });
+
+    /* ── URL fetch handler ── */
+    const urlInput = document.getElementById('urlInput');
+    const fetchBtn = document.getElementById('fetchBtn');
+    const statusMsg = document.getElementById('statusMsg');
+
+    async function fetchChords() {
+      const rawUrl = urlInput.value.trim();
+      if (!rawUrl) return;
+
+      let parsed;
+      try { parsed = new URL(rawUrl); } catch {
+        statusMsg.className = 'status-msg error';
+        statusMsg.textContent = 'Please enter a valid URL';
+        return;
+      }
+      if (parsed.hostname !== 'chordify.net' && parsed.hostname !== 'www.chordify.net') {
+        statusMsg.className = 'status-msg error';
+        statusMsg.textContent = 'Only chordify.net URLs are supported';
+        return;
+      }
+
+      fetchBtn.disabled = true;
+      statusMsg.className = 'status-msg';
+      statusMsg.textContent = 'Fetching chords (may take 15\u201320s)\u2026';
+
+      try {
+        const resp = await fetch('/api/fetch-chords', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ url: rawUrl })
+        });
+        const data = await resp.json();
+        if (data.error) throw new Error(data.error);
+
+        const chords = data.chords || [];
+        if (!chords.length) {
+          statusMsg.className = 'status-msg error';
+          statusMsg.textContent = 'No chords found \u2013 the page may require login or is unsupported.';
+          fetchBtn.disabled = false;
+          return;
+        }
+
+        const newSections = {};
+        const rowSize = 12;
+        for (let i = 0; i < chords.length; i += rowSize) {
+          const label = 'section' + (Math.floor(i / rowSize) + 1);
+          newSections[label] = chords.slice(i, i + rowSize);
+        }
+
+        await loadChordDBs();
+        loadSong(newSections, data.title, data.artist, data.key, data.bpm);
+        statusMsg.className = 'status-msg';
+        statusMsg.textContent = `Loaded ${chords.length} chords \u2713`;
+      } catch (e) {
+        statusMsg.className = 'status-msg error';
+        statusMsg.textContent = 'Error: ' + e.message;
+      }
+      fetchBtn.disabled = false;
+    }
+
+    fetchBtn.addEventListener('click', fetchChords);
+    urlInput.addEventListener('keydown', e => { if (e.key === 'Enter') fetchChords(); });
+  </script>
+</body>
+</html>

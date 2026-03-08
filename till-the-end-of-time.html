@@ -1,0 +1,436 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Till the End of Time – Starpoint | Chords</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      background: #121212;
+      color: #e0e0e0;
+      min-height: 100vh;
+    }
+
+    /* ── Header ── */
+    .header {
+      width: 100%;
+      padding: 24px 32px;
+      background: #1a1a2e;
+      border-bottom: 2px solid #ff6b35;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .header .title-group h1 {
+      font-size: 1.8rem;
+      color: #fff;
+    }
+    .header .title-group .artist {
+      font-size: 1rem;
+      color: #aaa;
+      margin-top: 4px;
+    }
+    .song-meta {
+      display: flex;
+      gap: 24px;
+      flex-wrap: wrap;
+    }
+    .song-meta .meta-item {
+      text-align: center;
+    }
+    .song-meta .meta-label {
+      font-size: 0.7rem;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      color: #888;
+    }
+    .song-meta .meta-value {
+      font-size: 1.1rem;
+      color: #ff6b35;
+      font-weight: 700;
+      margin-top: 2px;
+    }
+
+    /* ── Full-width chord timeline ── */
+    .chord-section {
+      width: 100%;
+      padding: 20px 0;
+    }
+    .section-label {
+      padding: 0 32px 12px;
+      font-size: 0.8rem;
+      text-transform: uppercase;
+      letter-spacing: 2px;
+      color: #666;
+    }
+
+    .chord-row {
+      display: flex;
+      width: 100%;
+      flex-wrap: wrap;
+    }
+    .chord-cell {
+      flex: 1 1 0;
+      min-width: 76px;
+      max-width: 150px;
+      text-align: center;
+      padding: 10px 4px 6px;
+      border: 1px solid #222;
+      transition: background 0.15s;
+      cursor: default;
+    }
+    .chord-cell:hover {
+      background: #1e1e3a;
+    }
+    .chord-cell .chord-name {
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: #ffd369;
+    }
+    .chord-cell .beat-info {
+      font-size: 0.65rem;
+      color: #555;
+      margin-top: 2px;
+    }
+    .chord-cell.rest .chord-name {
+      color: #555;
+      font-style: italic;
+    }
+    .fretboard {
+      display: flex;
+      justify-content: center;
+      margin-top: 4px;
+    }
+    .fret-svg {
+      width: 44px;
+      height: 56px;
+    }
+
+    /* ── Instrument toggle ── */
+    .instrument-toggle {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      background: #1a1a2e;
+      border: 1px solid #333;
+      border-radius: 24px;
+      padding: 4px;
+    }
+    .instrument-toggle button {
+      border: none;
+      background: transparent;
+      color: #888;
+      font-size: 0.78rem;
+      font-weight: 600;
+      padding: 6px 14px;
+      border-radius: 20px;
+      cursor: pointer;
+      transition: all 0.2s;
+      letter-spacing: 0.5px;
+    }
+    .instrument-toggle button.active {
+      background: #ff6b35;
+      color: #fff;
+    }
+    .instrument-toggle button:hover:not(.active) {
+      color: #ddd;
+    }
+
+    /* Section dividers */
+    .section-divider {
+      width: 100%;
+      padding: 14px 32px 6px;
+      font-weight: 700;
+      font-size: 0.85rem;
+      text-transform: uppercase;
+      letter-spacing: 1.5px;
+      color: #ff6b35;
+      border-top: 1px solid #2a2a2a;
+      margin-top: 4px;
+    }
+
+    /* ── Chord legend ── */
+    .legend {
+      width: 100%;
+      padding: 24px 32px;
+      background: #161622;
+      border-top: 1px solid #222;
+    }
+    .legend h3 {
+      font-size: 0.8rem;
+      text-transform: uppercase;
+      letter-spacing: 2px;
+      color: #666;
+      margin-bottom: 12px;
+    }
+    .legend-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .legend-chip {
+      padding: 6px 14px;
+      background: #1e1e3a;
+      border: 1px solid #333;
+      border-radius: 20px;
+      font-size: 0.9rem;
+      color: #ffd369;
+      font-weight: 600;
+    }
+
+    /* ── Responsive ── */
+    @media (max-width: 600px) {
+      .header { padding: 16px; }
+      .header .title-group h1 { font-size: 1.3rem; }
+      .chord-cell { min-width: 58px; }
+      .chord-cell .chord-name { font-size: 0.9rem; }
+      .fret-svg { width: 36px; height: 46px; }
+      .instrument-toggle button { font-size: 0.68rem; padding: 5px 10px; }
+      .section-label, .legend h3 { padding-left: 16px; padding-right: 16px; }
+      .section-divider { padding-left: 16px; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Header -->
+  <div class="header">
+    <div class="title-group">
+      <h1>Till the End of Time</h1>
+      <div class="artist">Starpoint</div>
+    </div>
+    <div class="song-meta">
+      <div class="meta-item"><div class="meta-label">Key</div><div class="meta-value">F</div></div>
+      <div class="meta-item"><div class="meta-label">BPM</div><div class="meta-value">57</div></div>
+      <div class="meta-item"><div class="meta-label">Year</div><div class="meta-value">1985</div></div>
+      <div class="meta-item"><div class="meta-label">Genre</div><div class="meta-value">R&amp;B</div></div>
+    </div>
+    <div class="instrument-toggle" id="instrumentToggle">
+      <button class="active" data-inst="guitar">🎸 Guitar</button>
+      <button data-inst="bariuke">🪕 Baritone Uke</button>
+    </div>
+  </div>
+
+  <!-- Full-width chord progression -->
+  <div class="chord-section">
+
+    <div class="section-divider">Intro</div>
+    <div class="chord-row" id="intro"></div>
+
+    <div class="section-divider">Verse 1</div>
+    <div class="chord-row" id="verse1"></div>
+
+    <div class="section-divider">Verse 2</div>
+    <div class="chord-row" id="verse2"></div>
+
+    <div class="section-divider">Chorus</div>
+    <div class="chord-row" id="chorus1"></div>
+
+    <div class="section-divider">Bridge / Instrumental</div>
+    <div class="chord-row" id="bridge"></div>
+
+    <div class="section-divider">Verse 3</div>
+    <div class="chord-row" id="verse3"></div>
+
+    <div class="section-divider">Verse 4</div>
+    <div class="chord-row" id="verse4"></div>
+
+    <div class="section-divider">Chorus 2</div>
+    <div class="chord-row" id="chorus2"></div>
+
+    <div class="section-divider">Modulation / Key Change</div>
+    <div class="chord-row" id="modulation"></div>
+
+    <div class="section-divider">Outro (Repeats &amp; Fade)</div>
+    <div class="chord-row" id="outro1"></div>
+    <div class="chord-row" id="outro2"></div>
+    <div class="chord-row" id="outro3"></div>
+    <div class="chord-row" id="outro4"></div>
+
+  </div>
+
+  <!-- Legend -->
+  <div class="legend">
+    <h3>Unique Chords Used</h3>
+    <div class="legend-chips" id="legend-chips"></div>
+  </div>
+
+  <script>
+    /* ── Guitar chord DB: [lowE, A, D, G, B, hiE]  -1=mute 0=open ── */
+    const guitarDB = {
+      "Dm":       [-1,-1, 0, 2, 3, 1],
+      "Gm":       [ 3, 5, 5, 3, 3, 3],
+      "C":        [-1, 3, 2, 0, 1, 0],
+      "F":        [ 1, 3, 3, 2, 1, 1],
+      "B\u266Dmaj7":[-1, 1, 3, 2, 3, 1],
+      "E\u266D":  [-1,-1, 1, 3, 4, 3],
+      "D\u266D":  [-1, 4, 6, 6, 6, 4],
+      "Am7":      [-1, 0, 2, 0, 1, 0],
+      "Dm7":      [-1,-1, 0, 2, 1, 1],
+      "B\u266D":  [-1, 1, 3, 3, 3, 1],
+      "E\u266Dmaj7":[-1,-1, 1, 3, 3, 3],
+      "Cm":       [-1, 3, 5, 5, 4, 3],
+      "D\u266Ddim":[-1,-1, 2, 0, 2, 0],
+      "F/C":      [-1, 3, 3, 2, 1, 1],
+      "Gm7":      [ 3, 5, 3, 3, 3, 3],
+      "A7":       [-1, 0, 2, 0, 2, 0],
+      "D\u266Dm": [-1, 4, 6, 6, 5, 4],
+      "B\u266D/D": [-1,-1, 0, 3, 3, 1],
+      "D":        [-1,-1, 0, 2, 3, 2],
+      "A":        [-1, 0, 2, 2, 2, 0],
+      "Am":       [-1, 0, 2, 2, 1, 0],
+      "B\u266Dm7": [-1, 1, 3, 1, 2, 1],
+      "Cm7":      [-1, 3, 5, 3, 4, 3]
+    };
+
+    /* ── Baritone Ukulele chord DB: [D, G, B, E] tuning (DGBE) ── */
+    const bariukeDB = {
+      "Dm":       [ 0, 2, 3, 1],    // D A D F
+      "Gm":       [ 0, 3, 3, 3],    // D Bb D G
+      "C":        [ 2, 0, 1, 0],    // E G C E
+      "F":        [ 3, 2, 1, 1],    // F A C F
+      "B\u266Dmaj7":[ 3, 2, 3, 1],  // F A D F (rootless)
+      "E\u266D":  [ 1, 3, 4, 3],    // Eb Bb Eb G
+      "D\u266D":  [ 3, 1, 2, 4],    // F Ab Db Ab
+      "Am7":      [ 2, 0, 1, 0],    // E G C E (rootless)
+      "Dm7":      [ 0, 2, 1, 1],    // D A C F
+      "B\u266D":  [ 3, 3, 3, 1],    // F Bb D F
+      "E\u266Dmaj7":[ 1, 3, 3, 3],  // Eb Bb D G
+      "Cm":       [ 1, 0, 1, 3],    // Eb G C G
+      "D\u266Ddim":[ 2, 0, 2, 0],   // E G Db E
+      "F/C":      [ 3, 2, 1, 1],    // F A C F
+      "Gm7":      [ 3, 3, 3, 3],    // F Bb D G
+      "A7":       [ 2, 0, 2, 0],    // E G C# E (rootless)
+      "D\u266Dm": [ 2, 1, 2, 0],    // E Ab Db E
+      "B\u266D/D": [ 0, 3, 3, 1],   // D Bb D F
+      "D":        [ 0, 2, 3, 2],    // D A D F#
+      "A":        [ 2, 2, 2, 0],    // E A C# E
+      "Am":       [ 2, 2, 1, 0],    // E A C E
+      "B\u266Dm7": [ 3, 1, 2, 1],   // F Ab Db F (rootless)
+      "Cm7":      [ 1, 3, 1, 3]     // Eb Bb C G
+    };
+
+    let currentInstrument = 'guitar';
+
+    function getDB() {
+      return currentInstrument === 'guitar' ? guitarDB : bariukeDB;
+    }
+
+    function renderChordSVG(name) {
+      const db = getDB();
+      const frets = db[name];
+      if (!frets) return '';
+      const numStrings = frets.length;
+      const isUke = numStrings === 4;
+
+      const played = frets.filter(f => f > 0);
+      let base = 1;
+      if (played.length) {
+        const mx = Math.max(...played);
+        if (mx > 4) base = Math.min(...played);
+      }
+
+      const w = isUke ? 30 : 42;
+      const h = 56;
+      const margin = isUke ? 3 : 1;
+      const spacing = isUke ? 8 : 8;
+      const sx = [];
+      for (let i = 0; i < numStrings; i++) sx.push(margin + i * spacing);
+      const right = sx[numStrings - 1];
+      const nutY = 11, gap = 10;
+
+      let s = `<svg viewBox="0 0 ${w} ${h}" class="fret-svg" xmlns="http://www.w3.org/2000/svg">`;
+      // Nut
+      s += base === 1
+        ? `<line x1="${sx[0]}" y1="${nutY}" x2="${right}" y2="${nutY}" stroke="#bbb" stroke-width="2.5"/>`
+        : `<line x1="${sx[0]}" y1="${nutY}" x2="${right}" y2="${nutY}" stroke="#555" stroke-width="1"/>`;
+      // Fret lines
+      for (let i = 1; i <= 4; i++)
+        s += `<line x1="${sx[0]}" y1="${nutY+i*gap}" x2="${right}" y2="${nutY+i*gap}" stroke="#3a3a3a" stroke-width=".7"/>`;
+      // Strings
+      for (const x of sx)
+        s += `<line x1="${x}" y1="${nutY}" x2="${x}" y2="${nutY+4*gap}" stroke="#555" stroke-width=".8"/>`;
+      // Dots & markers
+      for (let i = 0; i < numStrings; i++) {
+        const f = frets[i];
+        if (f === -1) {
+          s += `<text x="${sx[i]}" y="7" font-size="6" fill="#555" text-anchor="middle">\u2715</text>`;
+        } else if (f === 0) {
+          s += `<circle cx="${sx[i]}" cy="5" r="2.2" fill="none" stroke="#888" stroke-width=".8"/>`;
+        } else {
+          const r = f - base + 1;
+          if (r >= 1 && r <= 4) {
+            s += `<circle cx="${sx[i]}" cy="${nutY+(r-.5)*gap}" r="3.2" fill="#ffd369"/>`;
+          }
+        }
+      }
+      const mid = (sx[0] + right) / 2;
+      if (base > 1)
+        s += `<text x="${mid}" y="55.5" font-size="5.5" fill="#888" text-anchor="middle" font-family="sans-serif">${base}fr</text>`;
+      s += '</svg>';
+      return s;
+    }
+
+    // Full chord sequence extracted from the page
+    const sections = {
+      intro:    [{c:"\uD834\uDD3D",b:"rest"},{c:"Dm",b:"1/3"},{c:"Gm",b:"1/3"},{c:"C",b:"1/3"},{c:"F",b:"1/3"},{c:"B\u266Dmaj7",b:"1/3"},{c:"E\u266D",b:"1/3"},{c:"D\u266D",b:"1/3"},{c:"C",b:"1/3"}],
+      verse1:   [{c:"Dm",b:"1/3"},{c:"F",b:"1/3"},{c:"B\u266D",b:"1/3"},{c:"Am7",b:"1/3"},{c:"Dm7",b:"1/3"},{c:"Gm",b:"1/3"},{c:"B\u266D",b:"1/3"},{c:"E\u266Dmaj7",b:"1/2"},{c:"Cm",b:"1/3"},{c:"D\u266Ddim",b:"1/3"}],
+      verse2:   [{c:"Dm",b:"1/3"},{c:"F/C",b:"1/2"},{c:"B\u266Dmaj7",b:"1/3"},{c:"Am7",b:"1/3"},{c:"Dm7",b:"1/3"},{c:"Gm7",b:"1/3"},{c:"B\u266D",b:"1/3"},{c:"E\u266Dmaj7",b:"1/2"},{c:"C",b:"1/3"},{c:"A7",b:"1/3"}],
+      chorus1:  [{c:"Dm",b:"1/3"},{c:"B\u266D",b:"1/3"},{c:"C",b:"1/3"},{c:"D\u266Dm",b:"1/3"},{c:"F",b:"1/3"},{c:"Dm",b:"1/3"},{c:"B\u266Dmaj7",b:"1/3"},{c:"Am7",b:"1/3"},{c:"Dm7",b:"1/3"},{c:"Gm7",b:"1/3"},{c:"C",b:"1/3"},{c:"F",b:"1/3"},{c:"E\u266D",b:"1/3"},{c:"B\u266D/D",b:"1/3"},{c:"F",b:"1/3"}],
+      bridge:   [{c:"Dm7",b:"1/3"},{c:"B\u266D",b:"1/3"},{c:"Am7",b:"1/3"},{c:"Dm7",b:"1/3"},{c:"Gm7",b:"1/3"},{c:"C",b:"1/3"},{c:"F",b:"1/3"}],
+      verse3:   [{c:"Dm",b:"1/3"},{c:"Gm",b:"1/3"},{c:"C",b:"1/3"},{c:"F",b:"1/3"},{c:"B\u266D",b:"1/3"},{c:"E\u266D",b:"1/3"},{c:"D\u266D",b:"1/3"},{c:"C",b:"1/3"}],
+      verse4:   [{c:"Dm",b:"1/3"},{c:"C",b:"1/3"},{c:"B\u266Dmaj7",b:"1/3"},{c:"Am7",b:"1/3"},{c:"Dm7",b:"1/3"},{c:"Gm7",b:"1/3"},{c:"B\u266D",b:"1/3"},{c:"E\u266Dmaj7",b:"1/2"},{c:"C",b:"1/3"},{c:"D\u266Ddim",b:"1/3"}],
+      chorus2:  [{c:"Dm",b:"1/3"},{c:"D",b:"1/3"},{c:"B\u266Dmaj7",b:"1/3"},{c:"Am7",b:"1/3"},{c:"Dm7",b:"1/3"},{c:"Gm",b:"1/3"},{c:"B\u266D",b:"1/3"},{c:"E\u266Dmaj7",b:"1/2"},{c:"C",b:"1/3"},{c:"A",b:"1/3"},{c:"Dm",b:"1/3"},{c:"B\u266D",b:"1/3"},{c:"C",b:"1/3"},{c:"Am",b:"1/3"}],
+      modulation:[{c:"F",b:"1/3"},{c:"Dm",b:"1/3"},{c:"B\u266Dmaj7",b:"1/3"},{c:"Am7",b:"1/3"},{c:"Dm7",b:"1/3"},{c:"Gm7",b:"1/3"},{c:"C",b:"1/3"},{c:"F",b:"1/3"},{c:"E\u266D",b:"1/3"},{c:"B\u266D/D",b:"1/3"},{c:"F",b:"1/3"},{c:"Dm7",b:"1/3"},{c:"B\u266D",b:"1/3"},{c:"Am7",b:"1/3"},{c:"Dm7",b:"1/3"},{c:"Gm7",b:"1/3"},{c:"C",b:"1/3"},{c:"F",b:"1/3"},{c:"B\u266Dm7",b:"1/3"},{c:"Cm7",b:"1/2"},{c:"D\u266D",b:"1/3"},{c:"Cm7",b:"1/2"},{c:"B\u266Dm7",b:"1/3"},{c:"E\u266D",b:"1/3"},{c:"C",b:"1/3"},{c:"F",b:"1/3"}],
+      outro1:   [{c:"B\u266D",b:"1/3"},{c:"F",b:"1/3"},{c:"Dm7",b:"1/3"},{c:"B\u266D",b:"1/3"},{c:"Am7",b:"1/3"},{c:"Dm7",b:"1/3"},{c:"Gm7",b:"1/3"},{c:"C",b:"1/3"},{c:"F",b:"1/3"},{c:"E\u266D",b:"1/3"},{c:"B\u266D/D",b:"1/3"}],
+      outro2:   [{c:"F",b:"1/3"},{c:"Dm7",b:"1/3"},{c:"B\u266D",b:"1/3"},{c:"Am7",b:"1/3"},{c:"Dm7",b:"1/3"},{c:"Gm7",b:"1/3"},{c:"C",b:"1/3"},{c:"F",b:"1/3"},{c:"C",b:"1/3"},{c:"F",b:"1/3"},{c:"Dm7",b:"1/3"},{c:"B\u266D",b:"1/3"}],
+      outro3:   [{c:"Am7",b:"1/3"},{c:"Dm7",b:"1/3"},{c:"Gm7",b:"1/3"},{c:"C",b:"1/3"},{c:"F",b:"1/3"},{c:"E\u266D",b:"1/3"},{c:"B\u266D/D",b:"1/3"},{c:"F",b:"1/3"},{c:"Dm7",b:"1/3"},{c:"B\u266Dmaj7",b:"1/3"},{c:"Am7",b:"1/3"}],
+      outro4:   [{c:"Dm7",b:"1/3"},{c:"Gm7",b:"1/3"},{c:"C",b:"1/3"},{c:"F",b:"1/3"},{c:"Gm7",b:"1/3"},{c:"C",b:"1/3"},{c:"D",b:"1/3"}]
+    };
+
+    function renderAllSections() {
+      Object.keys(sections).forEach(key => {
+        const row = document.getElementById(key);
+        if (!row) return;
+        row.innerHTML = '';
+        sections[key].forEach(item => {
+          const cell = document.createElement("div");
+          cell.className = "chord-cell" + (item.b === "rest" ? " rest" : "");
+          const diagram = item.b !== "rest" ? `<div class="fretboard">${renderChordSVG(item.c)}</div>` : '';
+          cell.innerHTML = `<div class="chord-name">${item.c}</div><div class="beat-info">${item.b === "rest" ? "" : item.b}</div>${diagram}`;
+          row.appendChild(cell);
+        });
+      });
+    }
+
+    // Initial render
+    renderAllSections();
+
+    // Build legend from unique chord names
+    const allChords = Object.values(sections).flat().map(i => i.c).filter(c => c !== "\uD834\uDD3D");
+    const unique = [...new Set(allChords)];
+    const legend = document.getElementById("legend-chips");
+    unique.forEach(ch => {
+      const chip = document.createElement("span");
+      chip.className = "legend-chip";
+      chip.textContent = ch;
+      legend.appendChild(chip);
+    });
+
+    // Instrument toggle handler
+    document.getElementById('instrumentToggle').addEventListener('click', e => {
+      const btn = e.target.closest('button[data-inst]');
+      if (!btn || btn.classList.contains('active')) return;
+      document.querySelectorAll('#instrumentToggle button').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      currentInstrument = btn.dataset.inst;
+      renderAllSections();
+    });
+  </script>
+</body>
+</html>
